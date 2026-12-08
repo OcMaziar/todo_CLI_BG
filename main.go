@@ -32,12 +32,12 @@ func main() {
 	}
 	fmt.Printf("userStorage: %+v\n", userStorage)
 }
-		
+
 func runCommand(command string) {
 	if command != "register-user" && command != "exit" && authenticatedUser == nil {
-		if authenticatedUser == nil {
-			loginUser()
-		}
+
+		loginUser()
+
 	}
 
 	switch command {
