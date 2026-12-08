@@ -15,26 +15,31 @@ type User struct {
 }
 
 var userStorage []User
+var authenticatedUser *User
 
 func main() {
 	fmt.Println("Hi it's a todo list CLI app")
 	command := flag.String("command", "no-command", "command to run")
 	flag.Parse()
 
-	if *command != "register-user" || *command != "exit" {
-		fmt.Println("you must login first")
+	for {
+		runCommand(*command)
+		scn := bufio.NewScanner(os.Stdin)
+		fmt.Println("enter another command")
+		scn.Scan()
+		*command = scn.Text()
 
-		for {
-			runCommand(*command)
-			scn := bufio.NewScanner(os.Stdin)
-			fmt.Println("enter another command")
-			*command = scn.Text()
-
+	}
+	fmt.Printf("userStorage: %+v\n", userStorage)
+}
+		
+func runCommand(command string) {
+	if command != "register-user" && command != "exit" && authenticatedUser == nil {
+		if authenticatedUser == nil {
+			loginUser()
 		}
 	}
-}
 
-func runCommand(command string) {
 	switch command {
 	case "create-task":
 		createTask()
@@ -95,29 +100,23 @@ func loginUser() {
 
 	fmt.Println(email, password)
 
-		// check if user exists
-		var userFlag bool
-		for _, user := range userStorage {
-			if user.Email == email {
-				if user.Password == password {
-					userFlag = true
-					fmt.Println("you're successfully logged in")
+	// check if user exists
 
-				} else {
-					fmt.Println("Invalid password")
+	for _, user := range userStorage {
+		if user.Email == email && user.Password == password {
+			fmt.Println("you're successfully logged in")
+			authenticatedUser = &user
 
-				}
-			}
+			break
 		}
-
-		if userFlag {
-			fmt.Println("the email or password is incorrect")
-			return
-		}
-
+	}
+	if authenticatedUser == nil {
+		fmt.Println("the Email or pass is incorrect")
+	}
 }
 
 func createTask() {
+	fmt.Println("authenticated user.Email ", authenticatedUser.Email)
 	scn := bufio.NewScanner(os.Stdin)
 	var name, duedate, category string
 
