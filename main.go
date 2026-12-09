@@ -14,7 +14,21 @@ type User struct {
 	Password string
 }
 
+func (u *User) print() {
+	fmt.Println("User :", u.ID, u.Name, u.Email)
+}
+
+type Task struct {
+	ID       int
+	Title    string
+	DueDate  string
+	Category string
+	IsDone   bool
+	UserID   uint
+}
+
 var userStorage []User
+var taskStorage []Task
 var authenticatedUser *User
 
 func main() {
@@ -30,13 +44,16 @@ func main() {
 		*command = scn.Text()
 
 	}
-	fmt.Printf("userStorage: %+v\n", userStorage)
+
 }
 
 func runCommand(command string) {
-	if command != "register-user" && command != "exit" && authenticatedUser == nil {
+	if command != "register-user" && command != "exit" && command != "login" && authenticatedUser == nil {
 
 		loginUser()
+		if authenticatedUser == nil {
+			return
+		}
 
 	}
 
@@ -47,6 +64,8 @@ func runCommand(command string) {
 		createCategory()
 	case "register-user":
 		registerUser()
+	case "list-task":
+		ListTask()
 	case "login":
 		loginUser()
 	case "exit":
@@ -86,7 +105,16 @@ func registerUser() {
 	userStorage = append(userStorage, user)
 }
 
+func ListTask() {
+	for _, task := range taskStorage {
+		if authenticatedUser.ID == int(task.UserID) {
+			fmt.Println(task)
+		}
+	}
+}
+
 func loginUser() {
+	fmt.Println("login process")
 	scanner := bufio.NewScanner(os.Stdin)
 	var email, password string
 
@@ -102,12 +130,12 @@ func loginUser() {
 
 	// check if user exists
 
-	for _, user := range userStorage {
+	for i, user := range userStorage {
 		if user.Email == email && user.Password == password {
+			authenticatedUser = &userStorage[i]
 			fmt.Println("you're successfully logged in")
-			authenticatedUser = &user
+			return
 
-			break
 		}
 	}
 	if authenticatedUser == nil {
@@ -116,13 +144,13 @@ func loginUser() {
 }
 
 func createTask() {
-	fmt.Println("authenticated user.Email ", authenticatedUser.Email)
+
 	scn := bufio.NewScanner(os.Stdin)
-	var name, duedate, category string
+	var Title, duedate, category string
 
 	fmt.Println("enter the task title")
 	scn.Scan()
-	name = scn.Text()
+	Title = scn.Text()
 
 	fmt.Println("enter the task category")
 	scn.Scan()
@@ -132,7 +160,20 @@ func createTask() {
 	scn.Scan()
 	duedate = scn.Text()
 
-	fmt.Println("task :", name, duedate, category)
+	fmt.Println("task :", Title, duedate, category)
+
+	if authenticatedUser != nil {
+
+		task := Task{
+			ID:       len(taskStorage) + 1,
+			Title:    Title,
+			DueDate:  duedate,
+			Category: category,
+			IsDone:   false,
+			UserID:   uint(authenticatedUser.ID),
+		}
+		taskStorage = append(taskStorage, task)
+	}
 
 }
 
