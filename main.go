@@ -5,6 +5,7 @@ import (
 	"flag"
 	"fmt"
 	"os"
+	"strconv"
 )
 
 type User struct {
@@ -19,21 +20,20 @@ func (u *User) print() {
 }
 
 type Task struct {
-	ID       int
-	Title    string
-	DueDate  string
-	Category string
-	IsDone   bool
-	UserID   uint
+	ID         int
+	Title      string
+	DueDate    string
+	CategoryID int
+	IsDone     bool
+	UserID     uint
 }
 
 type Category struct {
-	ID    int
-	Title string
-	Color string
+	ID     int
+	Title  string
+	Color  string
 	UserID int
 }
-
 
 var userStorage []User
 var taskStorage []Task
@@ -161,9 +161,31 @@ func createTask() {
 	scn.Scan()
 	Title = scn.Text()
 
-	fmt.Println("enter the task category")
+	fmt.Println("enter the categoryID")
 	scn.Scan()
 	category = scn.Text()
+
+	categoryID, err := strconv.Atoi(category) // convert category as string to integer
+
+	if err != nil {
+		fmt.Printf("invalid category ID, %v", err)
+
+		return
+		//reflect
+	}
+
+	isFound := false
+	for _, c := range categoryStorage {
+		if c.ID == categoryID && c.UserID == authenticatedUser.ID {
+			isFound = true
+			break
+		}
+	}
+
+	if !isFound {
+		fmt.Println("category not found or not owned by the user")
+		return
+	}
 
 	fmt.Println("enter the task due date")
 	scn.Scan()
@@ -174,12 +196,12 @@ func createTask() {
 	if authenticatedUser != nil {
 
 		task := Task{
-			ID:       len(taskStorage) + 1,
-			Title:    Title,
-			DueDate:  duedate,
-			Category: category,
-			IsDone:   false,
-			UserID:   uint(authenticatedUser.ID),
+			ID:         len(taskStorage) + 1,
+			Title:      Title,
+			DueDate:    duedate,
+			CategoryID: categoryID,
+			IsDone:     false,
+			UserID:     uint(authenticatedUser.ID),
 		}
 		taskStorage = append(taskStorage, task)
 	}
@@ -199,11 +221,11 @@ func createCategory() {
 	color = scn.Text()
 
 	fmt.Println("category", title, color)
-	
+
 	category := Category{
-		ID: len(categoryStorage) + 1,
-		Title: title,
-		Color: color,
+		ID:     len(categoryStorage) + 1,
+		Title:  title,
+		Color:  color,
 		UserID: authenticatedUser.ID,
 	}
 	categoryStorage = append(categoryStorage, category)
