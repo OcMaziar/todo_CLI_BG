@@ -27,6 +27,7 @@ type Task struct {
 	UserID   uint
 }
 
+
 var userStorage []User
 var taskStorage []Task
 var authenticatedUser *User
