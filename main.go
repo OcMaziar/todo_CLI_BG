@@ -27,9 +27,17 @@ type Task struct {
 	UserID   uint
 }
 
+type Category struct {
+	ID    int
+	Title string
+	Color string
+	UserID int
+}
+
 
 var userStorage []User
 var taskStorage []Task
+var categoryStorage []Category
 var authenticatedUser *User
 
 func main() {
@@ -191,4 +199,12 @@ func createCategory() {
 	color = scn.Text()
 
 	fmt.Println("category", title, color)
+	
+	category := Category{
+		ID: len(categoryStorage) + 1,
+		Title: title,
+		Color: color,
+		UserID: authenticatedUser.ID,
+	}
+	categoryStorage = append(categoryStorage, category)
 }
