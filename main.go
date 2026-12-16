@@ -40,7 +40,13 @@ var taskStorage []Task
 var categoryStorage []Category
 var authenticatedUser *User
 
+const userStoragePath = "user.txt"
+
 func main() {
+
+	//Load userStorage from file
+	loadUserStorageFromFile()
+
 	fmt.Println("Hi it's a todo list CLI app")
 	command := flag.String("command", "no-command", "command to run")
 	flag.Parse()
@@ -112,7 +118,56 @@ func registerUser() {
 	}
 
 	userStorage = append(userStorage, user)
+	//save user data in user.txt file
+	//create user.txt file
+	//write user record in the user.txt file
+
+	
+	var file *os.File
+
+	file, err := os.OpenFile(userStoragePath, os.O_CREATE|os.O_APPEND|os.O_WRONLY, 0777)
+	if err != nil {
+		fmt.Println("can't create or open file", err)
+
+		return
+	}
+
+	// _, err := os.Stat(path)
+	// if err != nil {
+	// 	fmt.Printf("something went wrong with fileInfo %v", err)
+	// }
+	// file, err = os.Create(path)
+	// if err != nil {
+	// 	fmt.Printf("the file can not be created %v", err)
+	// 	return
+	// } else {
+	// 	file, err = os.Open(path)
+	// 	if err != nil {
+	// 		fmt.Printf("file does not exist %v", err)
+	// 		return
+	// 	}
+
+	// 	fmt.Printf("file %v\n", file)
+
+	// }
+
+	data := fmt.Sprintf("id : %d, name : %s, email : %s, password : %s\n",
+		user.ID, user.Name, user.Email, user.Password)
+
+	var b = []byte(data)
+	numberOfWrittenBytes, wErr := file.Write(b)
+	if wErr != nil {
+		fmt.Println("can't write on the file", wErr)
+		return
+	}
+
+	fmt.Println("numberOfWrittenBytes: ", numberOfWrittenBytes)
+
+	file.Close()
+
 }
+
+
 
 func ListTask() {
 	for _, task := range taskStorage {
@@ -229,4 +284,20 @@ func createCategory() {
 		UserID: authenticatedUser.ID,
 	}
 	categoryStorage = append(categoryStorage, category)
+}
+
+
+func loadUserStorageFromFile(){
+	file, err := os.Open(userStoragePath)
+	if err != nil {
+		fmt.Println("cant open the file", err)
+	}
+
+	var data = make([]byte, 10240)
+	_, oErr := file.Read(data)
+	if oErr != nil {
+		fmt.Println("cant read from the file", oErr)
+	}
+
+	fmt.Println("data", data)
 }
