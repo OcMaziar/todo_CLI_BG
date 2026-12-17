@@ -131,6 +131,7 @@ func registerUser() {
 
 		return
 	}
+	defer file.Close()
 
 	// _, err := os.Stat(path)
 	// if err != nil {
@@ -289,28 +290,53 @@ func loadUserStorageFromFile() {
 	if err != nil {
 		fmt.Println("cant open the file", err)
 	}
+	defer file.Close()
 
 	var data = make([]byte, 1024)
-	_, oErr := file.Read(data)
+	n, oErr := file.Read(data)
 	if oErr != nil {
 		fmt.Println("cant read from the file", oErr)
 	}
 
-	var dataStr = string(data)
+	var dataStr = string(data[:n])
 	// dataStr = strings.Trim(dataStr, "\n")
 
 	userSlice := strings.Split(dataStr, "\n")
 	for i, userStr := range userSlice {
-		if userStr == "" {
+		if strings.TrimSpace(userStr) == "" {
 			continue
 		}
 		fmt.Println(i, " : ", userStr)
 
 		userFields := strings.Split(userStr, ",")
+		var user = User{}
 		for _, field := range userFields {
-			fmt.Println(field)
+			values := strings.SplitN(field, ": ", 2)
+			if len(values) != 2 {
+				continue
+			}
+			fieldName := strings.ReplaceAll(values[0], " ", "")
+			fieldValue := strings.TrimSpace(values[1])
+
+			switch fieldName {
+			case "id":
+				id, err := strconv.Atoi(fieldValue)
+				if err != nil {
+					fmt.Println("invalid id value", err)
+					return
+				}
+				user.ID = id
+			case "name":
+				user.Name = fieldValue
+			case "email":
+				user.Email = fieldValue
+			case "password":
+				user.Password = fieldValue
+			}
 		}
 		// fmt.Println("data", data)
+		fmt.Printf("user: %+v\n", user)
+		userStorage = append(userStorage, user)
 	}
 
 }
