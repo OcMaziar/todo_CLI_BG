@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"os"
 	"strconv"
+	"strings"
 )
 
 type User struct {
@@ -122,7 +123,6 @@ func registerUser() {
 	//create user.txt file
 	//write user record in the user.txt file
 
-	
 	var file *os.File
 
 	file, err := os.OpenFile(userStoragePath, os.O_CREATE|os.O_APPEND|os.O_WRONLY, 0777)
@@ -166,8 +166,6 @@ func registerUser() {
 	file.Close()
 
 }
-
-
 
 func ListTask() {
 	for _, task := range taskStorage {
@@ -286,18 +284,33 @@ func createCategory() {
 	categoryStorage = append(categoryStorage, category)
 }
 
-
-func loadUserStorageFromFile(){
+func loadUserStorageFromFile() {
 	file, err := os.Open(userStoragePath)
 	if err != nil {
 		fmt.Println("cant open the file", err)
 	}
 
-	var data = make([]byte, 10240)
+	var data = make([]byte, 1024)
 	_, oErr := file.Read(data)
 	if oErr != nil {
 		fmt.Println("cant read from the file", oErr)
 	}
 
-	fmt.Println("data", data)
+	var dataStr = string(data)
+	// dataStr = strings.Trim(dataStr, "\n")
+
+	userSlice := strings.Split(dataStr, "\n")
+	for i, userStr := range userSlice {
+		if userStr == "" {
+			continue
+		}
+		fmt.Println(i, " : ", userStr)
+
+		userFields := strings.Split(userStr, ",")
+		for _, field := range userFields {
+			fmt.Println(field)
+		}
+		// fmt.Println("data", data)
+	}
+
 }
