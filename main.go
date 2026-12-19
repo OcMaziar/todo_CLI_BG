@@ -119,52 +119,11 @@ func registerUser() {
 	}
 
 	userStorage = append(userStorage, user)
+	writeUserToFile(user)
+
 	//save user data in user.txt file
 	//create user.txt file
 	//write user record in the user.txt file
-
-	var file *os.File
-
-	file, err := os.OpenFile(userStoragePath, os.O_CREATE|os.O_APPEND|os.O_WRONLY, 0777)
-	if err != nil {
-		fmt.Println("can't create or open file", err)
-
-		return
-	}
-	defer file.Close()
-
-	// _, err := os.Stat(path)
-	// if err != nil {
-	// 	fmt.Printf("something went wrong with fileInfo %v", err)
-	// }
-	// file, err = os.Create(path)
-	// if err != nil {
-	// 	fmt.Printf("the file can not be created %v", err)
-	// 	return
-	// } else {
-	// 	file, err = os.Open(path)
-	// 	if err != nil {
-	// 		fmt.Printf("file does not exist %v", err)
-	// 		return
-	// 	}
-
-	// 	fmt.Printf("file %v\n", file)
-
-	// }
-
-	data := fmt.Sprintf("id : %d, name : %s, email : %s, password : %s\n",
-		user.ID, user.Name, user.Email, user.Password)
-
-	var b = []byte(data)
-	numberOfWrittenBytes, wErr := file.Write(b)
-	if wErr != nil {
-		fmt.Println("can't write on the file", wErr)
-		return
-	}
-
-	fmt.Println("numberOfWrittenBytes: ", numberOfWrittenBytes)
-
-	file.Close()
 
 }
 
@@ -341,5 +300,51 @@ func loadUserStorageFromFile() {
 		fmt.Printf("user: %+v\n", user)
 		userStorage = append(userStorage, user)
 	}
+
+}
+
+func writeUserToFile(user User) {
+		var file *os.File
+
+	file, err := os.OpenFile(userStoragePath, os.O_CREATE|os.O_APPEND|os.O_WRONLY, 0777)
+	if err != nil {
+		fmt.Println("can't create or open file", err)
+
+		return
+	}
+	defer file.Close()
+
+	// _, err := os.Stat(path)
+	// if err != nil {
+	// 	fmt.Printf("something went wrong with fileInfo %v", err)
+	// }
+	// file, err = os.Create(path)
+	// if err != nil {
+	// 	fmt.Printf("the file can not be created %v", err)
+	// 	return
+	// } else {
+	// 	file, err = os.Open(path)
+	// 	if err != nil {
+	// 		fmt.Printf("file does not exist %v", err)
+	// 		return
+	// 	}
+
+	// 	fmt.Printf("file %v\n", file)
+
+	// }
+
+	data := fmt.Sprintf("id : %d, name : %s, email : %s, password : %s\n",
+		user.ID, user.Name, user.Email, user.Password)
+
+	var b = []byte(data)
+	numberOfWrittenBytes, wErr := file.Write(b)
+	if wErr != nil {
+		fmt.Println("can't write on the file", wErr)
+		return
+	}
+
+	fmt.Println("numberOfWrittenBytes: ", numberOfWrittenBytes)
+
+	file.Close()
 
 }
