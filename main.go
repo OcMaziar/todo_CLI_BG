@@ -311,12 +311,15 @@ func loadUserStorageFromFile() {
 		userFields := strings.Split(userStr, ",")
 		var user = User{}
 		for _, field := range userFields {
-			values := strings.SplitN(field, ": ", 2)
+			values := strings.Split(field, ": ")
 			if len(values) != 2 {
+				fmt.Println("record is not valid", len(values))
+
 				continue
 			}
 			fieldName := strings.ReplaceAll(values[0], " ", "")
-			fieldValue := strings.TrimSpace(values[1])
+			fieldValue := values[1]
+			//fieldValue := strings.TrimSpace(values[1])
 
 			switch fieldName {
 			case "id":
