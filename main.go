@@ -2,6 +2,7 @@ package main
 
 import (
 	"bufio"
+	"encoding/json"
 	"flag"
 	"fmt"
 	"os"
@@ -36,12 +37,22 @@ type Category struct {
 	UserID int
 }
 
-var userStorage []User
-var taskStorage []Task
-var categoryStorage []Category
-var authenticatedUser *User
+var (
+	userStorage     []User
+	taskStorage     []Task
+	categoryStorage []Category
 
-const userStoragePath = "user.txt"
+	authenticatedUser *User
+
+	serializationMode string
+)
+
+const (
+	userStoragePath = "user.txt"
+
+	ManDaravardiSerializationMode = "manDaravardi"
+	JsonSerializationMode         = "json"
+)
 
 func main() {
 
@@ -49,8 +60,18 @@ func main() {
 	loadUserStorageFromFile()
 
 	fmt.Println("Hi it's a todo list CLI app")
+	modeFlag := flag.String("serialize-mode", ManDaravardiSerializationMode, "serialization mode to write data on file")
 	command := flag.String("command", "no-command", "command to run")
 	flag.Parse()
+
+	switch *modeFlag {
+
+	case ManDaravardiSerializationMode:
+		serializationMode = ManDaravardiSerializationMode
+	default:
+		serializationMode = JsonSerializationMode
+
+	}
 
 	for {
 		runCommand(*command)
@@ -304,7 +325,7 @@ func loadUserStorageFromFile() {
 }
 
 func writeUserToFile(user User) {
-		var file *os.File
+	var file *os.File
 
 	file, err := os.OpenFile(userStoragePath, os.O_CREATE|os.O_APPEND|os.O_WRONLY, 0777)
 	if err != nil {
@@ -314,27 +335,25 @@ func writeUserToFile(user User) {
 	}
 	defer file.Close()
 
-	// _, err := os.Stat(path)
-	// if err != nil {
-	// 	fmt.Printf("something went wrong with fileInfo %v", err)
-	// }
-	// file, err = os.Create(path)
-	// if err != nil {
-	// 	fmt.Printf("the file can not be created %v", err)
-	// 	return
-	// } else {
-	// 	file, err = os.Open(path)
-	// 	if err != nil {
-	// 		fmt.Printf("file does not exist %v", err)
-	// 		return
-	// 	}
+	var data []byte
+	//serialize user data and write to file  struct / object
+	if serializationMode == ManDaravardiSerializationMode {
 
-	// 	fmt.Printf("file %v\n", file)
+		data = []byte(fmt.Sprintf("id : %d, name : %s, email : %s, password : %s\n",
+			user.ID, user.Name, user.Email, user.Password))
+	} else if serializationMode == JsonSerializationMode {
+		// Implement JSON serialization if needed
 
-	// }
+		data, err = json.Marshal(user)
+		if err != nil {
+			fmt.Println("error serializing user to JSON:", err)
+			return
+		}
 
-	data := fmt.Sprintf("id : %d, name : %s, email : %s, password : %s\n",
-		user.ID, user.Name, user.Email, user.Password)
+	} else {
+		fmt.Println("unsupported serialization mode")
+		return
+	}
 
 	var b = []byte(data)
 	numberOfWrittenBytes, wErr := file.Write(b)
