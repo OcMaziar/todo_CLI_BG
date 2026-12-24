@@ -2,12 +2,14 @@ package main
 
 import (
 	"bufio"
+	"encoding/hex"
 	"encoding/json"
 	"flag"
 	"fmt"
 	"os"
 	"strconv"
 	"strings"
+	"crypto/md5"
 )
 
 type User struct {
@@ -133,11 +135,13 @@ func registerUser() {
 
 	fmt.Println(id, name, email, password)
 
+	
+
 	user := User{
 		ID:       len(userStorage) + 1,
 		Name:     name,
 		Email:    email,
-		Password: password,
+		Password: hashThePassword(password),
 	}
 
 	userStorage = append(userStorage, user)
@@ -306,7 +310,7 @@ func loadUserStorageFromFile(serializationMode string) {
 			}
 
 		case JsonSerializationMode:
-			if userStr[0] != '{' && userStr[len(userStr)-1] != '}'{
+			if userStr[0] != '{' && userStr[len(userStr)-1] != '}' {
 				continue
 			}
 			fmt.Println("json", userStr)
@@ -409,4 +413,9 @@ func deserializedFromManDaravardi(userStr string) (User, error) {
 	// fmt.Println("data", data)
 	fmt.Printf("user: %+v\n", user)
 	return user, nil
+}
+
+func hashThePassword(password string) string {
+	hash := md5.Sum([]byte(password))
+	return hex.EncodeToString(hash[:])
 }
