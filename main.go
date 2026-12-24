@@ -57,12 +57,13 @@ const (
 func main() {
 
 	//Load userStorage from file
-	loadUserStorageFromFile()
 
 	fmt.Println("Hi it's a todo list CLI app")
 	modeFlag := flag.String("serialize-mode", ManDaravardiSerializationMode, "serialization mode to write data on file")
 	command := flag.String("command", "no-command", "command to run")
 	flag.Parse()
+
+	loadUserStorageFromFile(*modeFlag)
 
 	switch *modeFlag {
 
@@ -265,7 +266,7 @@ func createCategory() {
 	categoryStorage = append(categoryStorage, category)
 }
 
-func loadUserStorageFromFile() {
+func loadUserStorageFromFile(serializationMode string) {
 	file, err := os.Open(userStoragePath)
 	if err != nil {
 		fmt.Println("cant open the file", err)
@@ -273,7 +274,9 @@ func loadUserStorageFromFile() {
 	defer file.Close()
 
 	var data = make([]byte, 1024)
+
 	n, oErr := file.Read(data)
+
 	if oErr != nil {
 		fmt.Println("cant read from the file", oErr)
 	}
@@ -282,44 +285,45 @@ func loadUserStorageFromFile() {
 	// dataStr = strings.Trim(dataStr, "\n")
 
 	userSlice := strings.Split(dataStr, "\n")
-	for i, userStr := range userSlice {
+	fmt.Println("len userSlice", len(userSlice), serializationMode)
+
+	for _, userStr := range userSlice {
 		if strings.TrimSpace(userStr) == "" {
+
 			continue
 		}
-		fmt.Println(i, " : ", userStr)
+		var userStruct = User{}
+		switch serializationMode {
+		// do nothing, already handled below
+		case ManDaravardiSerializationMode:
+			fmt.Println("mandar", userStr)
 
-		userFields := strings.Split(userStr, ",")
-		var user = User{}
-		for _, field := range userFields {
-			values := strings.Split(field, ": ")
-			if len(values) != 2 {
-				fmt.Println("record is not valid", len(values))
+			var dErr error
+			userStruct, dErr = deserializedFromManDaravardi(userStr)
+			if dErr != nil {
+				fmt.Println("cant deserialized user record to user struct", dErr)
+				return
+			}
 
+		case JsonSerializationMode:
+			if userStr[0] != '{' && userStr[len(userStr)-1] != '}'{
 				continue
 			}
-			fieldName := strings.ReplaceAll(values[0], " ", "")
-			fieldValue := values[1]
-			//fieldValue := strings.TrimSpace(values[1])
-
-			switch fieldName {
-			case "id":
-				id, err := strconv.Atoi(fieldValue)
-				if err != nil {
-					fmt.Println("invalid id value", err)
-					return
-				}
-				user.ID = id
-			case "name":
-				user.Name = fieldValue
-			case "email":
-				user.Email = fieldValue
-			case "password":
-				user.Password = fieldValue
+			fmt.Println("json", userStr)
+			// Implement JSON deserialization if needed
+			uErr := json.Unmarshal([]byte(userStr), &userStruct)
+			if uErr != nil {
+				fmt.Println("cant deserialized user record to user struct", uErr)
+				return
 			}
+		default:
+			fmt.Println("invalid serialization mode")
+			return
+
 		}
-		// fmt.Println("data", data)
-		fmt.Printf("user: %+v\n", user)
-		userStorage = append(userStorage, user)
+
+		fmt.Println("unmarshaled user struct", userStruct)
+		userStorage = append(userStorage, userStruct)
 	}
 
 }
@@ -341,22 +345,25 @@ func writeUserToFile(user User) {
 
 		data = []byte(fmt.Sprintf("id : %d, name : %s, email : %s, password : %s\n",
 			user.ID, user.Name, user.Email, user.Password))
+
 	} else if serializationMode == JsonSerializationMode {
 		// Implement JSON serialization if needed
 
-		data, err = json.Marshal(user)
-		if err != nil {
-			fmt.Println("error serializing user to JSON:", err)
+		var jErr error
+		data, jErr = json.Marshal(user)
+		if jErr != nil {
+			fmt.Println("error serializing user to JSON:", jErr)
 			return
 		}
+
+		data = append(data, []byte("\n")...) // Add newline for separation
 
 	} else {
 		fmt.Println("unsupported serialization mode")
 		return
 	}
 
-	var b = []byte(data)
-	numberOfWrittenBytes, wErr := file.Write(b)
+	numberOfWrittenBytes, wErr := file.Write(data)
 	if wErr != nil {
 		fmt.Println("can't write on the file", wErr)
 		return
@@ -366,4 +373,40 @@ func writeUserToFile(user User) {
 
 	file.Close()
 
+}
+
+func deserializedFromManDaravardi(userStr string) (User, error) {
+
+	userFields := strings.Split(userStr, ",")
+	var user = User{}
+	for _, field := range userFields {
+		values := strings.Split(field, ": ")
+		if len(values) != 2 {
+			fmt.Println("record is not valid", len(values))
+
+			continue
+		}
+		fieldName := strings.ReplaceAll(values[0], " ", "")
+		fieldValue := values[1]
+		//fieldValue := strings.TrimSpace(values[1])
+
+		switch fieldName {
+		case "id":
+			id, err := strconv.Atoi(fieldValue)
+			if err != nil {
+				fmt.Println("invalid id value", err)
+				return User{}, fmt.Errorf("str conv error")
+			}
+			user.ID = id
+		case "name":
+			user.Name = fieldValue
+		case "email":
+			user.Email = fieldValue
+		case "password":
+			user.Password = fieldValue
+		}
+	}
+	// fmt.Println("data", data)
+	fmt.Printf("user: %+v\n", user)
+	return user, nil
 }

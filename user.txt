@@ -1,3 +1,2 @@
-id : 1, name : maziar, email : maziar@gmail.com, password : sese12345
-id : 2, name : ali, email : a@A.COM, password : PPP
-{"ID":3,"Name":"mob","Email":"mobin@mo.com","Password":"mob"}
+{"ID":1,"Name":"maziar","Email":"mazi@m.com","Password":"mm"}
+{"ID":2,"Name":"mob","Email":"mob","Password":"mob"}
