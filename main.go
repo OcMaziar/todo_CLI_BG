@@ -2,6 +2,7 @@ package main
 
 import (
 	"bufio"
+	"crypto/md5"
 	"encoding/hex"
 	"encoding/json"
 	"flag"
@@ -9,7 +10,6 @@ import (
 	"os"
 	"strconv"
 	"strings"
-	"crypto/md5"
 )
 
 type User struct {
@@ -135,8 +135,6 @@ func registerUser() {
 
 	fmt.Println(id, name, email, password)
 
-	
-
 	user := User{
 		ID:       len(userStorage) + 1,
 		Name:     name,
@@ -179,7 +177,7 @@ func loginUser() {
 	// check if user exists
 
 	for i, user := range userStorage {
-		if user.Email == email && user.Password == password {
+		if user.Email == email && user.Password == hashThePassword(password) {
 			authenticatedUser = &userStorage[i]
 			fmt.Println("you're successfully logged in")
 			return
